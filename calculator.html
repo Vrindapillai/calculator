@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electricity Bill Calculator</title>
+    <!-- Use Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .form-container {
+            max-width: 800px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="form-container bg-white p-8 rounded-2xl shadow-xl space-y-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-800">Electricity Bill Calculator</h1>
+        
+        <!-- Customer Details Form -->
+        <div class="bg-gray-50 p-6 rounded-xl shadow-inner">
+            <h2 class="text-2xl font-semibold mb-6 text-gray-700">Customer Details</h2>
+            <form id="billForm" class="space-y-6">
+                <div>
+                    <label for="customerId" class="block text-gray-700 font-medium mb-2">Customer ID</label>
+                    <input type="text" id="customerId" name="customerId" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="customerName" class="block text-gray-700 font-medium mb-2">Customer Name</label>
+                    <input type="text" id="customerName" name="customerName" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="space-y-2">
+                    <span class="block text-gray-700 font-medium">Type of Connection</span>
+                    <div class="flex items-center space-x-6">
+                        <label for="connectionHouse" class="flex items-center cursor-pointer">
+                            <input type="radio" id="connectionHouse" name="connectionType" value="house" checked
+                                   class="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500">
+                            <span class="ml-2 text-gray-700">House</span>
+                        </label>
+                        <label for="connectionCommercial" class="flex items-center cursor-pointer">
+                            <input type="radio" id="connectionCommercial" name="connectionType" value="commercial"
+                                   class="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500">
+                            <span class="ml-2 text-gray-700">Commercial</span>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label for="unitsConsumed" class="block text-gray-700 font-medium mb-2">Units Consumed</label>
+                    <input type="number" id="unitsConsumed" name="unitsConsumed" min="0" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit"
+                        class="w-full py-3 px-4 bg-blue-600 text-white font-bold rounded-lg shadow-md hover:bg-blue-700 transition-colors duration-300 ease-in-out">
+                    Calculate Bill
+                </button>
+            </form>
+            <div id="result" class="mt-8 text-center text-2xl font-bold text-gray-800 hidden"></div>
+        </div>
+
+        <!-- Tariff Table -->
+        <div class="p-6 rounded-xl">
+            <h2 class="text-2xl font-semibold mb-6 text-center text-gray-700">Electricity Tariff Rates (Rs/Unit)</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow-md">
+                    <thead class="bg-blue-500 text-white">
+                        <tr>
+                            <th class="px-4 py-3 text-left font-medium rounded-tl-lg">Units</th>
+                            <th class="px-4 py-3 text-left font-medium">House</th>
+                            <th class="px-4 py-3 text-left font-medium rounded-tr-lg">Commercial</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <tr class="hover:bg-gray-50 transition-colors duration-150">
+                            <td class="px-4 py-3">0 to 10</td>
+                            <td class="px-4 py-3">Rs 5</td>
+                            <td class="px-4 py-3">Rs 10</td>
+                        </tr>
+                        <tr class="bg-gray-50 hover:bg-gray-100 transition-colors duration-150">
+                            <td class="px-4 py-3">11 to 100</td>
+                            <td class="px-4 py-3">Rs 10</td>
+                            <td class="px-4 py-3">Rs 20</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors duration-150">
+                            <td class="px-4 py-3">101 to 200</td>
+                            <td class="px-4 py-3">Rs 30</td>
+                            <td class="px-4 py-3">Rs 60</td>
+                        </tr>
+                        <tr class="bg-gray-50 hover:bg-gray-100 transition-colors duration-150">
+                            <td class="px-4 py-3">> 200</td>
+                            <td class="px-4 py-3">Rs 80</td>
+                            <td class="px-4 py-3">Rs 100</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById('billForm').addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevents the form from submitting normally
+
+            // Get form values
+            const customerId = document.getElementById('customerId').value;
+            const customerName = document.getElementById('customerName').value;
+            const unitsConsumed = parseInt(document.getElementById('unitsConsumed').value);
+            const connectionType = document.querySelector('input[name="connectionType"]:checked').value;
+            
+            // Check for valid input
+            if (isNaN(unitsConsumed) || unitsConsumed < 0) {
+                document.getElementById('result').textContent = 'Please enter a valid number of units.';
+                document.getElementById('result').classList.remove('hidden');
+                return;
+            }
+
+            let totalBill = 0;
+            let unitsRemaining = unitsConsumed;
+            let rates;
+
+            // Define rates based on connection type
+            if (connectionType === 'house') {
+                rates = {
+                    tier1: { limit: 10, rate: 5 },
+                    tier2: { limit: 90, rate: 10 },
+                    tier3: { limit: 100, rate: 30 },
+                    tier4: { limit: Infinity, rate: 80 }
+                };
+            } else { // commercial
+                rates = {
+                    tier1: { limit: 10, rate: 10 },
+                    tier2: { limit: 90, rate: 20 },
+                    tier3: { limit: 100, rate: 60 },
+                    tier4: { limit: Infinity, rate: 100 }
+                };
+            }
+
+            // Progressive calculation logic
+            if (unitsRemaining > 0) {
+                const consumedInTier1 = Math.min(unitsRemaining, rates.tier1.limit);
+                totalBill += consumedInTier1 * rates.tier1.rate;
+                unitsRemaining -= consumedInTier1;
+            }
+
+            if (unitsRemaining > 0) {
+                const consumedInTier2 = Math.min(unitsRemaining, rates.tier2.limit);
+                totalBill += consumedInTier2 * rates.tier2.rate;
+                unitsRemaining -= consumedInTier2;
+            }
+
+            if (unitsRemaining > 0) {
+                const consumedInTier3 = Math.min(unitsRemaining, rates.tier3.limit);
+                totalBill += consumedInTier3 * rates.tier3.rate;
+                unitsRemaining -= consumedInTier3;
+            }
+
+            if (unitsRemaining > 0) {
+                totalBill += unitsRemaining * rates.tier4.rate;
+            }
+            
+            // Display the result
+            const resultElement = document.getElementById('result');
+            resultElement.textContent = `Hello ${customerName}, your total electricity bill is Rs ${totalBill.toFixed(2)}.`;
+            resultElement.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
